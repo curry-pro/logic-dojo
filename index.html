@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ロジック道場</title>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:white;padding:20px;}
+h1{text-align:center;}
+.card{background:#1e293b;padding:15px;border-radius:12px;margin-bottom:15px;}
+textarea{width:100%;height:60px;margin-bottom:10px;border-radius:8px;border:none;padding:8px;}
+button{padding:12px;width:100%;background:#6366f1;color:white;border:none;border-radius:8px;font-size:16px;}
+.result{margin-top:10px;padding:10px;background:#334155;border-radius:8px;}
+.rankS{color:gold;font-weight:bold;}
+.rankA{color:#22c55e;}
+.rankB{color:#f59e0b;}
+.rankC{color:#ef4444;}
+.badge{background:#9333ea;padding:5px 10px;border-radius:20px;font-size:12px;}
+</style>
+</head>
+<body>
+
+<h1>ロジック道場</h1>
+
+<div class="card">
+<div id="level"></div>
+<div id="streak"></div>
+<div id="badge"></div>
+</div>
+
+<div class="card">
+<p id="theme"></p>
+<textarea id="conclusion" placeholder="① つまり〜（結論）"></textarea>
+<textarea id="reason" placeholder="② なぜなら〜（理由1つ）"></textarea>
+<textarea id="example" placeholder="③ 例えば〜（具体例）"></textarea>
+<button onclick="grade()">採点する</button>
+<div class="result" id="result"></div>
+</div>
+
+<script>
+const themes=[
+"テストは必要か？","ゲームは時間を決めるべきか？",
+"努力は才能より大事か？","ルールは必要か？",
+"友達は多い方がいいか？","自由に制限は必要か？",
+"AIは勉強に必要か？","才能と努力どちらが大事？",
+"予習は必要か？","平等と公平は同じか？"
+];
+
+let data=JSON.parse(localStorage.getItem("dojoData"))||{
+xp:0,level:1,streak:0,lastDate:null,badges:[]
+};
+
+function save(){localStorage.setItem("dojoData",JSON.stringify(data));}
+
+function newTheme(){
+document.getElementById("theme").innerText=
+"今日のお題："+themes[Math.floor(Math.random()*themes.length)];
+}
+newTheme();
+
+function updateUI(){
+document.getElementById("level").innerText="Lv."+data.level+" / XP:"+data.xp;
+document.getElementById("streak").innerText="連続記録："+data.streak+"日";
+document.getElementById("badge").innerHTML=
+data.badges.map(b=>"<span class='badge'>"+b+"</span>").join(" ");
+}
+updateUI();
+
+function grade(){
+let score=0;
+let c=document.getElementById("conclusion").value;
+let r=document.getElementById("reason").value;
+let e=document.getElementById("example").value;
+
+if(c.length>=15)score+=25;
+if(r.includes("なぜなら")||r.includes("から"))score+=25;
+if(e.includes("例えば")&&e.length>=20)score+=25;
+if(c.length>=15&&r.length>=15&&e.length>=15)score+=25;
+
+let rank="";
+if(score>=90){rank="<span class='rankS'>Sランク！</span>";data.xp+=20;}
+else if(score>=80){rank="<span class='rankA'>Aランク！</span>";data.xp+=15;}
+else if(score>=70){rank="<span class='rankB'>Bランク！</span>";data.xp+=10;}
+else{rank="<span class='rankC'>Cランク！</span>";data.xp+=5;}
+
+let today=new Date().toDateString();
+if(data.lastDate!==today){
+data.streak+=1;
+data.lastDate=today;
+}
+
+if(data.xp>=data.level*100){
+data.level+=1;
+data.badges.push("Lv"+data.level+"到達");
+}
+
+if(data.streak===7&&!data.badges.includes("7日継続")){
+data.badges.push("7日継続");
+}
+
+save();
+updateUI();
+
+document.getElementById("result").innerHTML=
+"得点："+score+"点<br>"+rank;
+
+document.getElementById("conclusion").value="";
+document.getElementById("reason").value="";
+document.getElementById("example").value="";
+newTheme();
+}
+</script>
+
+</body>
+</html>
